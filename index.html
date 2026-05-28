@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="he">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LLMCarbon | ביקורת מאמר — קבוצה 3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@400;700;900&family=Heebo:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0b1120;--sf:#141f35;--sf2:#192540;--br:#243d5a;
+  --ac:#00e5a8;--dg:#ff6b52;--gd:#f5c842;--pu:#b482ff;--bl:#4da8ff;
+  --tx:#e8f0fe;--mt:#6b8fad;
+  --serif:'Frank Ruhl Libre',Georgia,serif;
+  --sans:'Heebo',sans-serif;
+  --r:14px;
+}
+html,body{height:100%;background:var(--bg);color:var(--tx);font-family:var(--sans);overflow:hidden}
+body::after{content:'';position:fixed;inset:0;background-image:radial-gradient(circle,rgba(40,70,110,.55) 1.5px,transparent 1.5px);background-size:28px 28px;pointer-events:none;z-index:0}
+
+/* ── chrome ── */
+#prog{position:fixed;top:0;left:0;height:3px;width:0%;background:linear-gradient(90deg,var(--ac),#00b87a);box-shadow:0 0 14px var(--ac);transition:width .45s cubic-bezier(.4,0,.2,1);z-index:300}
+
+/* section flow bar */
+#sflow{position:fixed;top:14px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:6px;z-index:200;direction:rtl}
+.sf{font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:3px 12px;border-radius:20px;background:var(--sf);border:1px solid var(--br);color:var(--mt);transition:all .3s ease;white-space:nowrap}
+.sf.on{background:rgba(0,229,168,.12);border-color:rgba(0,229,168,.4);color:var(--ac);box-shadow:0 0 10px rgba(0,229,168,.15)}
+.sf-arrow{font-size:10px;color:var(--br)}
+
+#ctr{position:fixed;bottom:20px;left:28px;font-size:11px;color:var(--mt);letter-spacing:.1em;z-index:200}
+#btn-n{position:fixed;bottom:20px;right:28px;background:var(--sf);border:1px solid var(--br);border-radius:20px;color:var(--mt);font-size:11px;font-family:var(--sans);padding:4px 14px;cursor:pointer;z-index:200;transition:color .2s,border-color .2s}
+#btn-n:hover{color:var(--ac);border-color:var(--ac)}
+#notes{display:none;position:fixed;bottom:52px;right:28px;width:360px;max-height:250px;overflow-y:auto;background:var(--sf);border:1px solid var(--br);border-radius:var(--r);padding:16px 20px;font-size:13px;line-height:1.85;color:var(--tx);z-index:200}
+#notes.show{display:block}
+
+/* ── slides ── */
+#slides{position:relative;width:100vw;height:100vh;z-index:1}
+.slide{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:54px 80px 62px;opacity:0;transform:translateY(18px);pointer-events:none;transition:opacity .38s ease,transform .38s ease}
+.slide.active{opacity:1;transform:translateY(0);pointer-events:all}
+.slide>*{opacity:0;transform:translateY(12px)}
+.slide.active>*{animation:up .48s ease forwards}
+.slide.active>*:nth-child(1){animation-delay:.04s}
+.slide.active>*:nth-child(2){animation-delay:.11s}
+.slide.active>*:nth-child(3){animation-delay:.18s}
+.slide.active>*:nth-child(4){animation-delay:.25s}
+.slide.active>*:nth-child(5){animation-delay:.32s}
+.slide.active>*:nth-child(6){animation-delay:.39s}
+.slide.active>*:nth-child(7){animation-delay:.46s}
+@keyframes up{to{opacity:1;transform:translateY(0)}}
+
+/* ── type ── */
+.ey{font-size:10.5px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--ac);margin-bottom:12px;text-align:center}
+.ey.dg{color:var(--dg)}.ey.gd{color:var(--gd)}.ey.pu{color:var(--pu)}.ey.bl{color:var(--bl)}
+h1{font-family:var(--serif);font-size:clamp(2.4rem,5vw,4rem);font-weight:900;line-height:1.1;text-align:center}
+h2{font-family:var(--serif);font-size:clamp(1.3rem,2.6vw,2.1rem);font-weight:700;line-height:1.2;text-align:center;margin-bottom:26px}
+h3{font-family:var(--serif);font-size:clamp(1rem,1.8vw,1.4rem);font-weight:700;margin-bottom:10px}
+
+/* badge */
+.b{display:inline-block;font-family:var(--sans);font-size:11px;font-weight:700;letter-spacing:.05em;background:rgba(0,229,168,.1);border:1px solid rgba(0,229,168,.35);color:var(--ac);border-radius:6px;padding:2px 8px;vertical-align:middle;line-height:1.6;direction:ltr}
+.b.dg{background:rgba(255,107,82,.1);border-color:rgba(255,107,82,.35);color:var(--dg)}
+.b.gd{background:rgba(245,200,66,.1);border-color:rgba(245,200,66,.35);color:var(--gd)}
+.b.pu{background:rgba(180,130,255,.1);border-color:rgba(180,130,255,.35);color:var(--pu)}
+.b.bl{background:rgba(77,168,255,.1);border-color:rgba(77,168,255,.35);color:var(--bl)}
+
+/* card */
+.card{background:var(--sf);border:1px solid var(--br);border-radius:var(--r);padding:20px 22px;position:relative;overflow:hidden}
+.card::before{content:'';position:absolute;top:0;right:0;left:0;height:3px;background:var(--ac);border-radius:var(--r) var(--r) 0 0}
+.card.dg::before{background:var(--dg)}.card.gd::before{background:var(--gd)}.card.pu::before{background:var(--pu)}.card.bl::before{background:var(--bl)}.card.no::before{display:none}
+
+/* stat */
+.stat{font-family:var(--serif);font-weight:900;line-height:1;color:var(--ac)}
+.stat.dg{color:var(--dg)}.stat.gd{color:var(--gd)}.stat.pu{color:var(--pu)}.stat.bl{color:var(--bl)}
+.ss{font-size:13px;color:var(--mt);margin-top:5px;line-height:1.5}
+
+/* grids */
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;width:100%;max-width:1080px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;width:100%;max-width:1040px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:18px;width:100%;max-width:860px}
+.g2w{display:grid;grid-template-columns:1.4fr 1fr;gap:18px;width:100%;max-width:980px}
+.g2wl{display:grid;grid-template-columns:1fr 1.4fr;gap:18px;width:100%;max-width:980px}
+
+/* lca steps */
+.lca{display:flex;gap:8px;width:100%;max-width:1040px}
+.ls{flex:1;background:var(--sf);border:1px solid var(--br);border-radius:var(--r);padding:16px 12px;text-align:center}
+.ln{width:34px;height:34px;border-radius:50%;border:2px solid var(--ac);color:var(--ac);font-family:var(--serif);font-size:16px;font-weight:900;display:flex;align-items:center;justify-content:center;margin:0 auto 10px}
+.lt{font-size:13px;font-weight:700;margin-bottom:6px;line-height:1.35}
+.lb{font-size:11.5px;color:var(--mt);line-height:1.6}
+
+/* formula */
+.form{background:var(--sf2);border:1px solid var(--br);border-radius:var(--r);padding:16px 30px;text-align:center;direction:ltr;font-family:var(--serif);font-size:1.25rem;width:100%;max-width:580px}
+.form .hl{color:var(--ac)}.form .op{color:var(--mt);margin:0 10px}
+
+/* line */
+.line{width:48px;height:4px;background:var(--ac);border-radius:2px;box-shadow:0 0 14px var(--ac);margin:12px auto}
+
+/* bullets */
+ul.bl{list-style:none;display:flex;flex-direction:column;gap:12px;width:100%;max-width:720px}
+ul.bl li{font-size:16px;line-height:1.7;padding-right:20px;position:relative}
+ul.bl li::before{content:'▸';position:absolute;right:0;color:var(--ac)}
+ul.bl li.dg::before{color:var(--dg)}
+
+/* CE */
+.ce{background:linear-gradient(135deg,rgba(0,229,168,.05),rgba(0,184,122,.03));border:1px solid rgba(0,229,168,.28);border-radius:var(--r);padding:12px 18px;display:flex;align-items:center;gap:12px;width:100%;max-width:720px;margin-top:12px}
+.ce-i{font-size:1.4rem;flex-shrink:0}.ce-t{font-size:13.5px;line-height:1.7}
+
+/* plbl */
+.plbl{font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--mt);margin-bottom:8px}
+
+/* authors */
+.authors{font-size:12px;color:var(--mt);text-align:center;direction:ltr;margin-top:4px;line-height:1.7}
+
+/* lifecycle flow */
+.lf{display:flex;align-items:stretch;gap:0;width:100%;max-width:1040px}
+.lf-step{flex:1;background:var(--sf);border:1px solid var(--br);padding:18px 14px;text-align:center;position:relative}
+.lf-step:first-child{border-radius:var(--r) 0 0 var(--r)}
+.lf-step:last-child{border-radius:0 var(--r) var(--r) 0}
+.lf-step:not(:last-child){border-left:none}
+.lf-step::after{content:'←';position:absolute;left:-14px;top:50%;transform:translateY(-50%);color:var(--br);font-size:18px;z-index:1;background:var(--bg);padding:2px 0}
+.lf-step:first-child::after{display:none}
+.lf-ico{font-size:1.8rem;margin-bottom:8px}
+.lf-ttl{font-size:13px;font-weight:700;margin-bottom:6px}
+.lf-bod{font-size:11.5px;color:var(--mt);line-height:1.6}
+.lf-tag{display:inline-block;margin-top:8px}
+
+/* agenda step */
+.ag-step{background:var(--sf);border:1px solid var(--br);border-radius:var(--r);padding:20px 18px;position:relative;overflow:hidden}
+.ag-num{font-family:var(--serif);font-size:3rem;font-weight:900;color:var(--br);line-height:1;margin-bottom:8px}
+.ag-ttl{font-family:var(--serif);font-size:1.1rem;font-weight:700;margin-bottom:6px}
+.ag-bod{font-size:12.5px;color:var(--mt);line-height:1.65}
+.ag-step.on .ag-num{color:rgba(0,229,168,.25)}
+.ag-step.on{border-color:rgba(0,229,168,.25)}
+
+/* GWP table rows */
+.gwp-row{display:flex;align-items:center;gap:12px;padding:10px 14px;background:var(--sf2);border-radius:8px;margin-bottom:8px}
+.gwp-name{font-size:13px;color:var(--tx);width:110px;flex-shrink:0}
+.gwp-bar-wrap{flex:1}
+.gwp-bar{height:8px;background:var(--br);border-radius:4px;overflow:hidden;margin-bottom:3px}
+.gwp-fill{height:100%;border-radius:4px;background:var(--ac)}
+.gwp-val{font-family:var(--serif);font-size:14px;font-weight:700;color:var(--ac);width:60px;text-align:left;direction:ltr;flex-shrink:0}
+
+/* improvement chips */
+.imp{display:flex;gap:8px;width:100%;max-width:720px;margin-top:12px}
+.imp-chip{flex:1;background:var(--sf);border:1px solid var(--br);border-radius:10px;padding:10px 12px;text-align:center}
+.imp-chip strong{display:block;font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--ac);margin-bottom:4px}
+.imp-chip span{font-size:13px;color:var(--mt);line-height:1.5}
+
+/* meta bar */
+.mbar{display:flex;align-items:center;gap:10px;margin-bottom:7px}
+.mbar-l{font-size:12px;color:var(--mt);width:110px;flex-shrink:0;text-align:right}
+.mbar-t{flex:1;height:7px;background:var(--sf2);border-radius:4px;overflow:hidden}
+.mbar-f{height:100%;border-radius:4px}
+.mbar-v{font-size:12px;width:55px;flex-shrink:0;direction:ltr}
+</style>
+</head>
+<body>
+
+<div id="prog"></div>
+
+<!-- section flow indicator -->
+<div id="sflow">
+  <span class="sf" data-sec="מסקנות">מסקנות</span>
+  <span class="sf-arrow">←</span>
+  <span class="sf" data-sec="ממצאים">ממצאים</span>
+  <span class="sf-arrow">←</span>
+  <span class="sf" data-sec="מתודולוגיה">מתודולוגיה</span>
+  <span class="sf-arrow">←</span>
+  <span class="sf" data-sec="רקע">רקע</span>
+  <span class="sf-arrow">←</span>
+  <span class="sf" data-sec="מבוא">מבוא</span>
+</div>
+
+<div id="ctr">1 / 16</div>
+<button id="btn-n">הערות [N]</button>
+<div id="notes"></div>
+
+<div id="slides">
+
+<!-- ═══════════════════════════════
+  SLIDE 1 — TITLE
+═══════════════════════════════ -->
+<div class="slide active" data-sec="מבוא">
+  <div class="ey">ביקורת מאמר · כלכלה מעגלית וערים חכמות · קבוצה 3</div>
+  <h1>LLMCarbon</h1>
+  <div class="line"></div>
+  <p style="font-family:var(--serif);font-size:clamp(.9rem,1.8vw,1.5rem);text-align:center;color:var(--tx);line-height:1.5;max-width:660px">
+    Modeling the end-to-end Carbon Footprint of Large Language Models
+  </p>
+  <div class="authors">Ahmad Faiz · Sotaro Kaneda · Ruhan Wang · Rita Tabrizi · Lam Tran · Scott Cheng · Moshe Y. Vardi</div>
+  <p style="font-size:12.5px;color:var(--mt);margin-top:10px;text-align:center">
+    <span class="b">ICLR 2024</span> &nbsp;·&nbsp; arXiv:2309.14393
+  </p>
+  <p style="font-size:12.5px;color:var(--mt);margin-top:12px;text-align:center">
+    דניאל מחקשווילי · ברק בוטא · תום גינל · יונתן חורי · תומר טסה
+  </p>
+  <p style="font-size:11px;color:var(--mt);margin-top:12px;text-align:center;opacity:.5">
+    ✦ נוצרה בסיוע <span class="b pu" style="font-size:10px">Claude AI</span>
+  </p>
+</div>
+
+<!-- ═══════════════════════════════
+  SLIDE 2 — AI DISCLOSURE
+═══════════════════════════════ -->
+<div class="slide" data-sec="מבוא">
+  <div class="ey pu">גילוי נאות</div>
+  <h2>המצגת הזו נוצרה בעזרת מודל שפה גדול</h2>
+  <div class="g2" style="max-width:840px">
+    <div class="card pu">
+      <div class="plbl">מה השתמשנו</div>
+      <div style="font-size:2.2rem;margin-bottom:12px">🤖</div>
+      <span class="b pu">Claude (Anthropic)</span>
+      <p style="font-size:14.5px;color:var(--mt);margin-top:14px;line-height:1.75">
+        מודל שפה גדול ששימש לארגון תוכן, ניסוח הסברים ועיצוב השקופיות — כ-25 שאילתות לאורך התהליך
+      </p>
+    </div>
+    <div class="card">
+      <div class="plbl">למה זה רלוונטי</div>
+      <div style="font-size:2.2rem;margin-bottom:12px">🧪</div>
+      <p style="font-size:14.5px;line-height:1.75">
+        השתמשנו בכלי שהמאמר שלנו מנסה למדוד — כלומר יצרנו טביעת פחמן ממש תוך כדי הכנת הביקורת עליה
+      </p>
+      <p style="font-size:13px;color:var(--ac);margin-top:14px;font-weight:600">
+        בהמשך נפעיל עליה LCA מלא ונראה כמה זה עלה
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════
+  SLIDE 3 — AGENDA
+═══════════════════════════════ -->
+<div class="slide" data-sec="מבוא">
+  <div class="ey">מבנה המצגת</div>
+  <h2>שלושה חלקים, שמונה דקות</h2>
+  <div class="g4" style="max-width:1060px">
+    <div class="ag-step">
+      <div class="ag-num">01</div>
+      <div class="ag-ttl">רקע</div>
+      <div class="ag-bod">סקטור ה-AI, גודל הבעיה, ולמה הכלים הקיימים נכשלים</div>
+    </div>
+    <div class="ag-step">
+      <div class="ag-num">02</div>
+      <div class="ag-ttl">מתודולוגיה</div>
+      <div class="ag-bod">מסגרת LCA, יחידה פונקציונלית, גבולות, נתונים ונוסחה</div>
+    </div>
+    <div class="ag-step">
+      <div class="ag-num">03</div>
+      <div class="ag-ttl">ממצאים</div>
+      <div class="ag-bod">תוצאות GWP, שימוש במים, ענן, ארכיטקטורה</div>
+    </div>
+    <div class="ag-step">
+      <div class="ag-num">04</div>
+      <div class="ag-ttl">מסקנות</div>
+      <div class="ag-bod">תובנות, הצעות לשיפור, קשר לכלכלה מעגלית</div>
+    </div>
+  </div>
+  <p style="font-size:12.5px;color:var(--mt);margin-top:18px;text-align:center">
+    ✦ גילוי נאות: המצגת נוצרה בסיוע <span class="b pu" style="font-size:10px">Claude AI</span> — בשקופית האחרונה נחשב כמה זה עלה בפחמן
+  </p>
+</div>
+
+<!-- ═══════════════════════════════
+  SLIDE 3 — SECTOR (רקע 1/3)
+═══════════════════════════════ -->
+<div class="slide" data-sec="רקע">
+  <div class="ey gd">רקע · 1/3</div>
+  <h2>מחשוב ענן ו-AI — ענף הצמיחה הכי מזהם</h2>
+  <div class="g3" style="margin-bottom:18px">
+    <div class="card gd" style="text-align:center">
+      <div class="plbl">גודל השוק</div>
+      <div class="stat gd" style="font-size:3rem">10M+</div>
+      <div class="ss">שאילתות ל-ChatGPT<br>ביום בלבד</div>
+    </div>
+    <div class="card" style="text-align:center">
+      <div class="plbl">אנרגיה — מרכזי נתונים</div>
+      <div class="stat" style="font-size:3rem">1–2%</div>
+      <div class="ss">מסך החשמל העולמי<br>צפוי לגדול ל-4% עד 2030</div>
+    </div>
+    <div class="card dg" style="text-align:center">
+      <div class="plbl">קצב הצמיחה</div>
+      <div class="stat dg" style="font-size:3rem">300%</div>
+      <div class="ss">עלייה בביקוש לחישוב AI<br>בחמש שנים האחרונות</div>
+    </div>
+  </div>
+  <p style="font-size:14.5px;color:var(--mt);text-align:center;max-width:700px;line-height:1.75">
+    מודלי השפה הגדולים הם לב ליבו של המהפך הטכנולוגי — אבל עלויות הפחמן שלהם נשארו עלומות
+  </p>
+</div>
+
+<!-- ═══════════════════════════════
+  SLIDE 4 — HOOK (רקע 2/3)
+═══════════════════════════════ -->
+<div class="slide" data-sec="רקע">
+  <div class="ey gd">רקע · 2/3</div>
+  <h2>כבר מדדנו פחמן — רק לא של AI</h2>
+  <div class="g3">
+    <div class="card no" style="text-align:center">
+      <div style="font-size:2rem;margin-bottom:10px">☕</div>
+      <div class="stat" style="font-size:2.6rem">552</div>
+      <div style="font-size:11px;color:var(--ac);margin:4px 0">גרם CO₂</div>
+      <div class="ss">לאטה בסטארבקס<br><small style="opacity:.5">(מ-HW1)</small></div>
+    </div>
+    <div class="card no" style="text-align:center">
+      <div style="font-size:2rem;margin-bottom:10px">✈️</div>
+      <div class="stat gd" style="font-size:2.6rem">3.5t</div>
+      <div style="font-size:11px;color:var(--gd);margin:4px 0">CO₂</div>
+      <div class="ss">טיסה לונדון — הונג קונג<br><small style="opacity:.5">(מ-HW1)</small></div>
+    </div>
+    <div class="card dg" style="text-align:center">
+      <div style="font-size:2rem;margin-bottom:10px">🤖</div>
+      <div class="stat dg" style="font-size:2.6rem">553t</div>
+      <div style="font-size:11px;color:var(--dg);margin:4px 0">CO₂</div>
+      <div class="ss">אימון <span class="b dg">GPT-3</span> פעם אחת<br><span style="color:var(--dg)">= מיליון לאטות</span></div>
+    </div>
+  </div>
+  <p style="font-size:13.5px;color:var(--mt);margin-top:16px;text-align:center;max-width:680px;line-height:1.7">
+    ה-AI שאנחנו משתמשים בו מדי יום צרך יותר פחמן מרוב הפעולות שמדדנו בקורס — ועדיין לא היה כלי מדויק לחשב את זה
+  </p>
+</div>
+
+<!-- ═══════════════════════════════
+  SLIDE 5 — PROBLEM (רקע 3/3)
+═══════════════════════════════ -->
+<div class="slide" data-sec="רקע">
+  <div class="ey dg">רקע · 3/3</div>
+  <h2>הכלי הקיים מפספס מחצית מהפחמן</h2>
+  <div class="g2" style="max-width:900px">
+    <div class="card dg">
+      <div class="plbl">הבעיה — הכלי הקיים</div>
+      <div style="font-size:1.8rem;margin-bottom:10px">⚠️</div>
+      <span class="b dg">mlco2</span>
+      <div class="stat dg" style="font-size:3.2rem;margin-top:12px">69%+</div>
+      <div class="ss">שגיאה ממוצעת</div>
+      <div style="margin-top:16px;display:flex;flex-direction:column;gap:8px">
+        <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mt)">
+          <span style="color:var(--dg)">✕</span> מתעלם מפחמן ייצור החומרה
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mt)">
+          <span style="color:var(--dg)">✕</span> לא מבחין בין ארכיטקטורות
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mt)">
+          <span style="color:var(--dg)">✕</span> לא מחשב פחמן אינפרנס
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="plbl">הפתרון — המאמר הזה</div>
+      <div style="font-size:1.8rem;margin-bottom:10px">✅</div>
+      <span class="b">LLMCarbon</span>
+      <div class="stat" style="font-size:3.2rem;margin-top:12px">≤8.2%</div>
+      <div class="ss">שגיאה מרבית</div>
+      <div style="margin-top:16px;display:flex;flex-direction:column;gap:8px">
+        <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mt)">
+          <span style="color:var(--ac)">✓</span> פחמן מגולם של חומרה
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mt)">
+          <span style="color:var(--ac)">✓</span> <span class="b" style="font-size:10px">Dense</span> ו-<span class="b" style="font-size:10px">MoE</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mt)">
+          <span style="color:var(--ac)">✓</span> אימון + אינפרנס + פירוק
+        </div>
+      </div>
+    </div>
+  </div>
+  <p style="font-size:12.5px;color:var(--mt);margin-top:14px;text-align:center">
+    שאלת המחקר: איך מודדים נכון את טביעת הפחמן של <span class="b" style="font-size:10px">LLM</span> מקצה לקצה?
+  </p>
+</div>
+
+<!-- ═══════════════════════════════
+  SLIDE 6 — LCA FRAMEWORK (מתודולוגיה 1/4)
+═══════════════════════════════ -->
+<div class="slide" data-sec="מתודולוגיה">
+  <div class="ey bl">מתודולוגיה · 1/4</div>
+  <h2>מסגרת <span class="b">LCA</span> — ארבעה שלבים מחזוריים</h2>
+  <div class="lca" style="margin-bottom:20px">
+    <div class="ls">
+      <div class="ln">1</div>
+      <div class="lt">הגדרת מטרה וגבולות</div>
+      <div class="lb">מה בודקים, עבור מי, ומהיכן מתחיל ונגמר הניתוח</div>
+    </div>
+    <div class="ls">
+      <div class="ln">2</div>
+      <div class="lt">ניתוח רשימת מלאי</div>
+      <div class="lb">איסוף נתוני <span class="b" style="font-size:10px">LCI</span>: אנרגיה, חומרים, פליטות</div>
+    </div>
+    <div class="ls">
+      <div class="ln">3</div>
+      <div class="lt">הערכת השפעות</div>
+      <div class="lb">תרגום <span class="b" style="font-size:10px">LCI</span> לקטגוריות: <span class="b" style="font-size:10px">GWP</span>, מים, אנרגיה</div>
+    </div>
+    <div class="ls">
+      <div class="ln">4</div>
+      <div class="lt">פרשנות</div>
+      <div class="lb">מסקנות, נקודות חמות, הצעות לשיפור</div>
+    </div>
+  </div>
+  <p style="font-size:12.5px;color:var(--mt);text-align:center;margin-bottom:14px">
+    תקן <span class="b" style="font-size:10px">ISO 14040/44</span> — המסגרת הבינלאומית שלמדנו בקורס
+  </p>
+  <div class="ce" style="max-width:680px">
+    <div class="ce-i">🔄</div>
+    <div class="ce-t">LCA הוא <strong style="color:var(--ac)">מחזורי</strong> — כל שלב יכול להשפיע על הגדרות השלב הקודם. זו לא רשימה לינארית, אלא תהליך איטרטיבי</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════
+  SLIDE 7 — GOAL + FU (מתודולוגיה 2/4)
+═══════════════════════════════ -->
+<div class="slide" data-sec="מתודולוגיה">
+  <div class="ey bl">מתודולוגיה · 2/4</div>
+  <h2>מטרה, יחידה פונקציונלית וניתוח השוואתי</h2>
+  <div class="g3" style="max-width:1020px">
+    <div class="card bl">
+      <div class="plbl">מטרת המחקר</div>
+      <div style="font-size:1.8rem;margin-bottom:10px">🎯</div>
+      <p style="font-size:14px;line-height:1.75">לבנות מסגרת <span class="b">LCA</span> מדויקת שתאפשר מדידת פחמן של מודלי שפה גדולים — כולל שני סוגי הפחמן</p>
+    </div>
+    <div class="card">
+      <div class="plbl">יחידה פונקציונלית</div>
+      <div style="font-size:1.8rem;margin-bottom:8px">📐</div>
+      <div class="stat" style="font-size:2.4rem;margin-bottom:8px">1</div>
+      <p style="font-size:14px;line-height:1.75"><strong>אימון מלא</strong> של מודל שפה<br>או <strong>אינפרנס יחיד</strong></p>
+      <p style="font-size:11px;color:var(--mt);margin-top:8px">(מ-HW2: הגדרת השירות הנמדד)</p>
+    </div>
+    <div class="card no">
+      <div class="plbl">ניתוח השוואתי</div>
+      <div style="font-size:1.8rem;margin-bottom:10px">⚖️</div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <div>
+          <div style="font-size:12px;color:var(--mt);margin-bottom:4px">ארכיטקטורה</div>
+          <div><span class="b">Dense</span> &nbsp;←→&nbsp; <span class="b">MoE</span></div>
+        </div>
+        <div>
+          <div style="font-size:12px;color:var(--mt);margin-bottom:4px">אזור ענן</div>
+          <div><span class="b" style="font-size:10px;direction:ltr">europe-north1</span> &nbsp;←→&nbsp; <span class="b dg" style="font-size:10px;direction:ltr">asia-east2</span></div>
+        </div>
+        <div>
+          <div style="font-size:12px;color:var(--mt);margin-bottom:4px">גודל מודל</div>
+          <div style="font-size:13px;color:var(--mt)">65B · 176B · גדול יותר</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════
+  SLIDE 8 — SYSTEM BOUNDARY (מתודולוגיה 3/4)
+═══════════════════════════════ -->
+<div class="slide" data-sec="מתודולוגיה">
+  <div class="ey bl">מתודולוגיה · 3/4</div>
+  <h2>גבולות המערכת — <span class="b">Cradle-to-Grave</span></h2>
+  <div class="lf" style="margin-bottom:18px">
+    <div class="lf-step">
+      <div class="lf-ico">🏭</div>
+      <div class="lf-ttl">ייצור חומרה</div>
+      <div class="lf-bod">GPU, שרתים, מקררים<br>פחמן מגולם גבוה</div>
+      <div class="lf-tag"><span class="b" style="font-size:10px">Embodied</span></div>
+    </div>
+    <div class="lf-step">
+      <div class="lf-ico">🧠</div>
+      <div class="lf-ttl">אימון המודל</div>
+      <div class="lf-bod">שבועות על אלפי GPUs<br>עצימות אנרגטית גבוהה</div>
+      <div class="lf-tag"><span class="b" style="font-size:10px">Operational</span></div>
+    </div>
+    <div class="lf-step">
+      <div class="lf-ico">⚡</div>
+      <div class="lf-ttl">הרצה יומיומית</div>
+      <div class="lf-bod">מיליוני אינפרנסים<br>מצטבר לאורך זמן</div>
+      <div class="lf-tag"><span class="b" style="font-size:10px">Operational</span></div>
+    </div>
+    <div class="lf-step">
+      <div class="lf-ico">♻️</div>
+      <div class="lf-ttl">פירוק וסילוק</div>
+      <div class="lf-bod">חומרה לסוף חיים<br>השלכה או מיחזור</div>
+      <div class="lf-tag"><span class="b" style="font-size:10px">End-of-Life</span></div>
+    </div>
+  </div>
+  <div class="ce" style="max-width:820px">
+    <div class="ce-i">♻️</div>
+    <div class="ce-t"><strong style="color:var(--ac)">כלכלה מעגלית:</strong> שימוש חוזר בחומרה מאריך חיים ומפחית את הפחמן המגולם — אחד הכלים הכי אפקטיביים להפחתת טביעת הפחמן הכוללת</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════
+  SLIDE 9 — LCI + FORMULA (מתודולוגיה 4/4)
+═══════════════════════════════ -->
+<div class="slide" data-sec="מתודולוגיה">
+  <div class="ey bl">מתודולוגיה · 4/4</div>
+  <h2>נתוני <span class="b">LCI</span>, נוסחת <span class="b">GWP</span> וגורמי הפליטה</h2>
+  <div class="form" style="margin-bottom:20px">
+    <span class="hl">LCI Data</span><span class="op">×</span><span class="hl">Emission Factor</span><span class="op">=</span><span style="color:var(--gd)">CO₂eq</span>
+  </div>
+  <div class="g3" style="max-width:1020px">
+    <div class="card no">
+      <div class="plbl">נתוני חומרה</div>
+      <ul style="list-style:none;font-size:13px;color:var(--mt);line-height:2">
+        <li>▸ סוג GPU ועצימות צריכה</li>
+        <li>▸ פחמן ייצור <span class="b" style="font-size:10px">Embodied</span></li>
+        <li>▸ גיל ותוחלת חיים</li>
+        <li>▸ יחס <span class="b" style="font-size:10px">PUE</span> של מרכז הנתונים</li>
+      </ul>
+    </div>
+    <div class="card no">
+      <div class="plbl">נתוני מודל</div>
+      <ul style="list-style:none;font-size:13px;color:var(--mt);line-height:2">
+        <li>▸ מספר פרמטרים</li>
+        <li>▸ ארכיטקטורה: <span class="b" style="font-size:10px">Dense</span> / <span class="b" style="font-size:10px">MoE</span></li>
+        <li>▸ גודל דאטה-סט אימון</li>
+        <li>▸ מספר אינפרנסים יומי</li>
+      </ul>
+    </div>
+    <div class="card no">
+      <div class="plbl">גורם הפליטה — ענן</div>
+      <div style="display:flex;flex-direction:column;gap:8px;margin-top:4px">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:baseline">
+            <span class="b" style="font-size:10px;direction:ltr">europe-north1</span>
+            <span class="stat" style="font-size:2rem">127</span>
+          </div>
+          <div style="height:6px;background:var(--br);border-radius:3px;overflow:hidden;margin:4px 0 2px"><div style="width:35%;height:100%;background:var(--ac);border-radius:3px"></div></div>
+          <div style="font-size:11px;color:var(--mt)">91% מתחדשת — פינלנד</div>
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:baseline">
+            <span class="b dg" style="font-size:10px;direction:ltr">asia-east2</span>
+            <span class="stat dg" style="font-size:2rem">360</span>
+          </div>
+          <div style="height:6px;background:var(--br);border-radius:3px;overflow:hidden;margin:4px 0 2px"><div style="width:100%;height:100%;background:var(--dg);border-radius:3px"></div></div>
+          <div style="font-size:11px;color:var(--mt)">28% מתחדשת — הונג קונג</div>
+        </div>
+        <div style="font-size:11px;color:var(--mt);padding-top:6px;border-top:1px solid var(--br)">gCO₂/kWh · הבדל פי <strong style="color:var(--tx)">2.8</strong></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════
+  SLIDE 10 — OPERATIONAL vs EMBODIED (ממצאים 1/3)
+═══════════════════════════════ -->
+<div class="slide" data-sec="ממצאים">
+  <div class="ey dg">ממצאים · 1/3</div>
+  <h2>מחצית הפחמן מגיע ממקום שלא ידענו</h2>
+  <div class="g2" style="max-width:900px">
+    <div class="card gd" style="text-align:center">
+      <div class="plbl">פחמן תפעולי</div>
+      <div style="font-size:2rem;margin-bottom:8px">⚡</div>
+      <span class="b gd">Operational Carbon</span>
+      <p style="font-size:14px;color:var(--mt);margin-top:12px;line-height:1.7;text-align:right">
+        אנרגיה שנצרכת בזמן אימון והרצה של המודל — זה מה שכולם מודדים
+      </p>
+      <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--br)">
+        <div class="stat gd" style="font-size:3.4rem">~50%</div>
+        <div class="ss">מסך הפחמן הכולל</div>
+      </div>
+    </div>
+    <div class="card" style="text-align:center">
+      <div class="plbl">פחמן מגולם</div>
+      <div style="font-size:2rem;margin-bottom:8px">🏭</div>
+      <span class="b">Embodied Carbon</span>
+      <p style="font-size:14px;color:var(--mt);margin-top:12px;line-height:1.7;text-align:right">
+        פחמן שנפלט בייצור החומרה עצמה — <span class="b dg" style="font-size:10px">mlco2</span> מתעלם ממנו לחלוטין
+      </p>
+      <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--br)">
+        <div class="stat" style="font-size:3.4rem">~50%</div>
+        <div class="ss">מסך הפחמן הכולל</div>
+      </div>
+    </div>
+  </div>
+  <p style="font-size:13px;color:var(--mt);margin-top:14px;text-align:center">
+    שלב מחזור החיים הכי מזהם: <strong style="color:var(--tx)">ייצור החומרה + שלב האימון</strong> — שניהם נדרשים לכלי מדידה מקיף
+  </p>
+</div>
+
+<!-- ═══════════════════════════════
+  SLIDE 11 — CLOUD + ARCHITECTURE (ממצאים 2/3)
+═══════════════════════════════ -->
+<div class="slide" data-sec="ממצאים">
+  <div class="ey dg">ממצאים · 2/3</div>
+  <h2>מיקום הענן וארכיטקטורה — שתי החלטות שקובעות הכל</h2>
+  <div class="g2" style="max-width:920px">
+    <div class="card">
+      <div class="plbl">היכן שרת הענן — מדד ירוק מול מזהם</div>
+      <div style="display:flex;justify-content:space-around;align-items:flex-end;margin-top:8px;margin-bottom:16px">
+        <div style="text-align:center">
+          <div class="stat" style="font-size:3.6rem">127</div>
+          <div style="font-size:11px;color:var(--ac);margin:4px 0">gCO₂/kWh</div>
+          <span class="b" style="font-size:10px;direction:ltr">europe-north1</span>
+          <div style="font-size:12px;color:var(--mt);margin-top:6px">פינלנד<br>91% מתחדשת</div>
+        </div>
+        <div style="font-family:var(--serif);font-size:2rem;color:var(--mt);align-self:center">VS</div>
+        <div style="text-align:center">
+          <div class="stat dg" style="font-size:3.6rem">360</div>
+          <div style="font-size:11px;color:var(--dg);margin:4px 0">gCO₂/kWh</div>
+          <span class="b dg" style="font-size:10px;direction:ltr">asia-east2</span>
+          <div style="font-size:12px;color:var(--mt);margin-top:6px">הונג קונג<br>28% מתחדשת</div>
+        </div>
+      </div>
+      <div style="background:var(--sf2);border-radius:8px;padding:10px 14px;text-align:center">
+        <span style="font-family:var(--serif);font-size:1.6rem;font-weight:900;color:var(--dg)">×2.8</span>
+        <span style="font-size:13px;color:var(--mt);margin-right:8px">יותר פחמן על אותה עבודה</span>
+      </div>
+    </div>
+    <div class="card no">
+      <div class="plbl">ארכיטקטורה — Dense מול MoE</div>
+      <div style="display:flex;flex-direction:column;gap:14px;margin-top:8px">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+            <span class="b dg">Dense Transformer</span>
+            <span style="font-size:12px;color:var(--dg)">פחמן גבוה</span>
+          </div>
+          <p style="font-size:13px;color:var(--mt);line-height:1.65">כל הפרמטרים פועלים על כל קלט — צריכת אנרגיה גבוהה לאינפרנס</p>
+          <div style="height:8px;background:var(--br);border-radius:4px;overflow:hidden;margin-top:8px"><div style="width:85%;height:100%;background:var(--dg);border-radius:4px"></div></div>
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+            <span class="b">Mixture of Experts</span>
+            <span style="font-size:12px;color:var(--ac)">פחמן נמוך</span>
+          </div>
+          <p style="font-size:13px;color:var(--mt);line-height:1.65">רק חלק מהפרמטרים פועל על כל קלט — יעילות גבוהה לאותם ביצועים</p>
+          <div style="height:8px;background:var(--br);border-radius:4px;overflow:hidden;margin-top:8px"><div style="width:40%;height:100%;background:var(--ac);border-radius:4px"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════
+  SLIDE 12 — GWP RESULTS + WATER (ממצאים 3/3)
+═══════════════════════════════ -->
+<div class="slide" data-sec="ממצאים">
+  <div class="ey dg">ממצאים · 3/3</div>
+  <h2>תוצאות <span class="b gd">GWP</span> וקטגוריית השפעה נוספת — שימוש במים</h2>
+  <div class="g2w" style="max-width:980px">
+    <div class="card gd">
+      <div class="plbl">קטגוריה 1 — GWP (CO₂eq)</div>
+      <div class="gwp-row">
+        <div class="gwp-name"><span class="b dg" style="font-size:10px">GPT-3</span> 175B</div>
+        <div class="gwp-bar-wrap">
+          <div class="gwp-bar"><div class="gwp-fill" style="width:100%;background:var(--dg)"></div></div>
+        </div>
+        <div class="gwp-val" style="color:var(--dg)">553t</div>
+      </div>
+      <div class="gwp-row">
+        <div class="gwp-name"><span class="b" style="font-size:10px">Bloom</span> 176B</div>
+        <div class="gwp-bar-wrap">
+          <div class="gwp-bar"><div class="gwp-fill" style="width:78%;background:var(--gd)"></div></div>
+        </div>
+        <div class="gwp-val" style="color:var(--gd)">433t</div>
+      </div>
+      <div class="gwp-row">
+        <div class="gwp-name"><span class="b" style="font-size:10px">LLaMA</span> 65B</div>
+        <div class="gwp-bar-wrap">
+          <div class="gwp-bar"><div class="gwp-fill" style="width:50%;background:var(--ac)"></div></div>
+        </div>
+        <div class="gwp-val">~280t</div>
+      </div>
+      <p style="font-size:12px;color:var(--mt);margin-top:12px">אימון בלבד, לא כולל פחמן אינפרנס מצטבר</p>
+    </div>
+    <div class="card bl">
+      <div class="plbl">קטגוריה 2 — שימוש במים (Water Use)</div>
+      <p style="font-size:13px;color:var(--mt);line-height:1.65;margin-bottom:12px">
+        מרכזי נתונים צורכים כמויות עצומות של מים לקירור — קטגוריה שלא כוסתה ב-<span class="b dg" style="font-size:10px">LLMCarbon</span>
+      </p>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <div style="background:var(--sf2);border-radius:8px;padding:10px 14px">
+          <div style="display:flex;align-items:center;gap:10px">
+            <span style="font-size:1.4rem">💧</span>
+            <div>
+              <div style="font-size:14px;font-weight:700;color:var(--bl)">~700,000 ליטר</div>
+              <div style="font-size:11.5px;color:var(--mt)">אימון GPT-3 (הערכה)</div>
+            </div>
+          </div>
+        </div>
+        <div style="background:var(--sf2);border-radius:8px;padding:10px 14px">
+          <div style="display:flex;align-items:center;gap:10px">
+            <span style="font-size:1.4rem">🏭</span>
+            <div>
+              <div style="font-size:14px;font-weight:700;color:var(--bl)">6.4 מיליארד ליטר</div>
+              <div style="font-size:11.5px;color:var(--mt)">Microsoft Azure ב-2022</div>
+            </div>
+          </div>
+        </div>
+        <div style="background:rgba(255,107,82,.08);border:1px solid rgba(255,107,82,.2);border-radius:8px;padding:10px 14px">
+          <div style="font-size:12.5px;color:var(--dg)">⚠️ מחוץ לגבולות LLMCarbon — מגבלה מפורשת של המחקר</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════
+  SLIDE 13 — META LCA
+═══════════════════════════════ -->
+<div class="slide" data-sec="ממצאים">
+  <div class="ey pu">יישום מיידי — LCA של המצגת הזו</div>
+  <h2>הפעלנו את מסגרת LLMCarbon על עצמנו</h2>
+  <div class="g2w" style="max-width:980px;align-items:stretch">
+    <div class="card pu">
+      <div class="plbl">LCA בארבעה שלבים — על המצגת הזו</div>
+      <div style="display:flex;flex-direction:column;gap:10px;margin-top:4px">
+        <div style="display:flex;gap:12px;align-items:flex-start">
+          <div style="width:26px;height:26px;border-radius:50%;border:2px solid var(--pu);color:var(--pu);font-family:var(--serif);font-size:13px;font-weight:900;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px">1</div>
+          <div><div style="font-size:13px;font-weight:700;margin-bottom:2px">מטרה</div><div style="font-size:12.5px;color:var(--mt)">מדידת טביעת פחמן יצירת מצגת אקדמית בסיוע LLM</div></div>
+        </div>
+        <div style="display:flex;gap:12px;align-items:flex-start">
+          <div style="width:26px;height:26px;border-radius:50%;border:2px solid var(--pu);color:var(--pu);font-family:var(--serif);font-size:13px;font-weight:900;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px">2</div>
+          <div><div style="font-size:13px;font-weight:700;margin-bottom:2px">יחידה פונקציונלית</div><div style="font-size:12.5px;color:var(--mt)">מצגת אחת — המצגת הזו</div></div>
+        </div>
+        <div style="display:flex;gap:12px;align-items:flex-start">
+          <div style="width:26px;height:26px;border-radius:50%;border:2px solid var(--pu);color:var(--pu);font-family:var(--serif);font-size:13px;font-weight:900;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px">3</div>
+          <div><div style="font-size:13px;font-weight:700;margin-bottom:2px">נתוני LCI</div>
+            <div style="font-size:12px;color:var(--mt);line-height:1.7">
+              ~25 שאילתות × 0.003 kWh = <strong style="color:var(--tx)">0.075 kWh</strong> תפעולי<br>
+              פחמן מגולם חומרה: +30%<br>
+              גורם פליטה: ~130 gCO₂/kWh (<span class="b" style="font-size:10px;direction:ltr">us-east-1</span>)
+            </div>
+          </div>
+        </div>
+        <div style="display:flex;gap:12px;align-items:flex-start">
+          <div style="width:26px;height:26px;border-radius:50%;border:2px solid var(--pu);color:var(--pu);font-family:var(--serif);font-size:13px;font-weight:900;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px">4</div>
+          <div><div style="font-size:13px;font-weight:700;margin-bottom:2px">פרשנות</div><div style="font-size:12.5px;color:var(--mt)">טביעת פחמן זניחה — אבל מצטברת עם מיליארדי משתמשים</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="card" style="display:flex;flex-direction:column;justify-content:center;text-align:center">
+      <div class="plbl">תוצאה</div>
+      <div style="font-size:4.2rem;font-family:var(--serif);font-weight:900;color:var(--pu);line-height:1;margin:10px 0">~15</div>
+      <div style="font-size:13px;color:var(--pu);margin-bottom:20px">גרם CO₂</div>
+      <div>
+        <div class="mbar"><div class="mbar-l">המצגת הזו ✦</div><div class="mbar-t"><div class="mbar-f" style="width:2.7%;background:var(--pu)"></div></div><div class="mbar-v" style="color:var(--pu)">15g</div></div>
+        <div class="mbar"><div class="mbar-l">לאטה ☕</div><div class="mbar-t"><div class="mbar-f" style="width:100%;background:var(--ac)"></div></div><div class="mbar-v" style="color:var(--ac)">552g</div></div>
+        <div class="mbar"><div class="mbar-l">טיסה ✈️</div><div class="mbar-t"><div class="mbar-f" style="width:100%;background:var(--dg)"></div></div><div class="mbar-v" style="color:var(--dg)">3.5M</div></div>
+      </div>
+      <p style="font-size:12px;color:var(--mt);margin-top:14px">= 2.7% מלאטה · אבל ×מיליארד משתמשים = עניין אחר</p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════
+  SLIDE 14 — STRENGTHS + LIMITATIONS
+═══════════════════════════════ -->
+<div class="slide" data-sec="מסקנות">
+  <div class="ey">מסקנות · ביקורת</div>
+  <h2>חוזקות ומגבלות המחקר</h2>
+  <div class="g2" style="max-width:900px">
+    <div class="card">
+      <div class="plbl" style="color:var(--ac)">✓ חוזקות</div>
+      <ul style="list-style:none;display:flex;flex-direction:column;gap:10px">
+        <li style="font-size:14px;color:var(--mt);line-height:1.65;padding-right:18px;position:relative"><span style="position:absolute;right:0;color:var(--ac)">+</span>ראשון שכולל פחמן מגולם של חומרה</li>
+        <li style="font-size:14px;color:var(--mt);line-height:1.65;padding-right:18px;position:relative"><span style="position:absolute;right:0;color:var(--ac)">+</span>מכסה שתי ארכיטקטורות: <span class="b" style="font-size:10px">Dense</span> ו-<span class="b" style="font-size:10px">MoE</span></li>
+        <li style="font-size:14px;color:var(--mt);line-height:1.65;padding-right:18px;position:relative"><span style="position:absolute;right:0;color:var(--ac)">+</span>אומת מול GPT-3, LLaMA, Bloom בפועל</li>
+        <li style="font-size:14px;color:var(--mt);line-height:1.65;padding-right:18px;position:relative"><span style="position:absolute;right:0;color:var(--ac)">+</span>מחשבון מקוון פתוח לשימוש חוקרים</li>
+      </ul>
+    </div>
+    <div class="card dg">
+      <div class="plbl" style="color:var(--dg)">✗ מגבלות</div>
+      <ul style="list-style:none;display:flex;flex-direction:column;gap:10px">
+        <li style="font-size:14px;color:var(--mt);line-height:1.65;padding-right:18px;position:relative"><span style="position:absolute;right:0;color:var(--dg)">–</span>דורש ידע מלא על ארכיטקטורת המודל — לרוב לא גלוי</li>
+        <li style="font-size:14px;color:var(--mt);line-height:1.65;padding-right:18px;position:relative"><span style="position:absolute;right:0;color:var(--dg)">–</span>לא כולל שימוש במים, בריאות, ו-fine-tuning</li>
+        <li style="font-size:14px;color:var(--mt);line-height:1.65;padding-right:18px;position:relative"><span style="position:absolute;right:0;color:var(--dg)">–</span>פחמן מגולם מבוסס ממוצעים תעשייתיים</li>
+        <li style="font-size:14px;color:var(--mt);line-height:1.65;padding-right:18px;position:relative"><span style="position:absolute;right:0;color:var(--dg)">–</span>לא כולל שלב הפרסום המסחרי של המודל</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════
+  SLIDE 14 — CONCLUSIONS + META
+═══════════════════════════════ -->
+<div class="slide" data-sec="מסקנות">
+  <div class="ey">מסקנות סופיות</div>
+  <h2>מה לקחנו — ומה עוד הייתי רוצים לדעת</h2>
+  <div class="g2w" style="align-items:stretch;max-width:980px">
+    <div style="display:flex;flex-direction:column;gap:0">
+      <ul class="bl" style="max-width:100%;margin-bottom:12px">
+        <li>בחירת אזור הענן היא החלטה סביבתית — פי 2.8 הבדל על אותה עבודה</li>
+        <li><span class="b">MoE</span> יעיל יותר מ-<span class="b">Dense</span> — ביצועים דומים, פחמן נמוך</li>
+        <li class="dg">מדידה מדויקת היא תנאי לשיפור — אי אפשר לנהל מה שלא מודדים</li>
+      </ul>
+      <div class="imp" style="max-width:100%;margin-bottom:12px">
+        <div class="imp-chip"><strong>שיפור 1</strong><span>מעבר לאנרגיה ירוקה — עד 65% הפחתה</span></div>
+        <div class="imp-chip"><strong>שיפור 2</strong><span>אימוץ MoE לאינפרנס</span></div>
+        <div class="imp-chip"><strong>שיפור 3</strong><span>הרחבת LCA למים ובריאות</span></div>
+      </div>
+      <div class="ce" style="max-width:100%;margin-top:0">
+        <div class="ce-i">♻️</div>
+        <div class="ce-t"><strong style="color:var(--ac)">כלכלה מעגלית:</strong> חומרה שימוש חוזר, אנרגיה מתחדשת, מדידת <span class="b" style="font-size:10px">Cradle-to-Grave</span> — עקרונות מעגליים ב-AI</div>
+      </div>
+    </div>
+    <!-- META CARBON -->
+    <div class="card pu" style="display:flex;flex-direction:column;justify-content:center;text-align:center">
+      <div class="plbl">המצגת הזו — יישום LLMCarbon על עצמה</div>
+      <div style="font-size:4rem;font-family:var(--serif);font-weight:900;color:var(--pu);line-height:1;margin:10px 0">~15</div>
+      <div style="font-size:12px;color:var(--pu);margin-bottom:16px">גרם CO₂ · <span class="b pu" style="font-size:10px">Claude</span>, ~25 שאילתות</div>
+      <div>
+        <div class="mbar"><div class="mbar-l">המצגת ✦</div><div class="mbar-t"><div class="mbar-f" style="width:2.7%;background:var(--pu)"></div></div><div class="mbar-v" style="color:var(--pu)">15g</div></div>
+        <div class="mbar"><div class="mbar-l">לאטה ☕</div><div class="mbar-t"><div class="mbar-f" style="width:100%;background:var(--ac)"></div></div><div class="mbar-v" style="color:var(--ac)">552g</div></div>
+        <div class="mbar"><div class="mbar-l">טיסה ✈️</div><div class="mbar-t"><div class="mbar-f" style="width:100%;background:var(--dg)"></div></div><div class="mbar-v" style="color:var(--dg)">3.5M g</div></div>
+      </div>
+      <p style="font-size:11px;color:var(--mt);margin-top:12px">המצגת = 2.7% מלאטה אחת</p>
+    </div>
+  </div>
+</div>
+
+</div><!-- /slides -->
+
+<script>
+const SECS = ['מבוא','מבוא','מבוא','רקע','רקע','רקע','מתודולוגיה','מתודולוגיה','מתודולוגיה','מתודולוגיה','ממצאים','ממצאים','ממצאים','ממצאים','מסקנות','מסקנות'];
+const NOTES = [
+  `כותרת — שם המאמר, המחברים, ICLR 2024, קבוצה 3. ציינו שגם AI עזר לייצר. 30 שניות.`,
+  `אג'נדה — הציגו את המבנה. ארבעה חלקים, שמונה דקות. תגידו שבסוף תחשבו כמה הפחמן של המצגת עצמה. 45 שניות.`,
+  `סקטור — AI הוא ענף הצמיחה הכי גדול בפליטות. המספרים גדולים. 1-2% מהחשמל העולמי עולה. 60 שניות.`,
+  `הוק — חזרה על HW1. "מי שתה לאטה היום?" GPT-3 = מיליון לאטות. המספר מוחשי, זה גורם להתעורר. 90 שניות.`,
+  `הבעיה — mlco2 טועה ב-69%. LLMCarbon ≤8.2%. מה חסר ב-mlco2 ולמה זה גורם לשגיאה כזו. 60 שניות.`,
+  `LCA — חיבור לקורס. 4 שלבים, ISO 14040. ההדגשה שזה מחזורי — לא לינארי. 90 שניות.`,
+  `מטרה + FU — חזרה על HW2. יחידה פונקציונלית = הגדרת השירות הנמדד. ניתוח השוואתי: Dense/MoE, ענן. 90 שניות.`,
+  `גבולות — Cradle-to-Grave. 4 שלבי מחזור חיים. הקשר לכלכלה מעגלית דרך שימוש חוזר בחומרה. 60 שניות.`,
+  `LCI + נוסחה — מה הם אספו, GWP formula, ההבדל בין פינלנד להונג קונג. פי 2.8 על אותה עבודה. 60 שניות.`,
+  `50/50 — הממצא המפתיע. mlco2 מפספס חצי. השלב הכי מזהם: ייצור חומרה + אימון. 90 שניות.`,
+  `ענן + ארכיטקטורה — שני ממצאים ששינו את ההבנה. מיקום = החלטה סביבתית. MoE = יעיל יותר. 90 שניות.`,
+  `GWP + מים — תוצאות GPT-3/Bloom/LLaMA. קטגוריית מים: לא כוסתה ב-LLMCarbon — זו מגבלה מפורשת. 90 שניות.`,
+  `LCA של המצגת! הגילוי המרכזי. עברו על 4 השלבים בקצרה — הכל כבר מוכר. 15 גרם = 2.7% מלאטה. 90 שניות.`,
+  `חוזקות ומגבלות — הצגה מאוזנת. אל תמכרו את המאמר — הציגו אותו בהגינות. 60 שניות.`,
+  `מסקנות סופיות. שלוש נקודות, שלוש הצעות לשיפור, קשר ל-CE. 2 דקות.`
+];
+
+let cur=0, total=16, notesOn=false;
+const slides=document.querySelectorAll('.slide');
+const prog=document.getElementById('prog');
+const ctr=document.getElementById('ctr');
+const notesEl=document.getElementById('notes');
+const btnN=document.getElementById('btn-n');
+const sfItems=document.querySelectorAll('.sf');
+
+function updateSectionFlow(sec) {
+  sfItems.forEach(el => el.classList.toggle('on', el.dataset.sec === sec));
+}
+
+function go(n) {
+  if(n<0||n>=total) return;
+  slides[cur].classList.remove('active');
+  cur=n;
+  void slides[cur].offsetHeight;
+  slides[cur].classList.add('active');
+  prog.style.width=((cur+1)/total*100)+'%';
+  ctr.textContent=(cur+1)+' / '+total;
+  notesEl.textContent=NOTES[cur];
+  updateSectionFlow(SECS[cur]);
+}
+
+function toggleNotes(){
+  notesOn=!notesOn;
+  notesEl.classList.toggle('show',notesOn);
+  btnN.textContent=notesOn?'סגור [N]':'הערות [N]';
+}
+
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key==='ArrowUp') go(cur-1);
+  else if(e.key==='ArrowLeft'||e.key==='ArrowDown'||e.key===' '){go(cur+1);e.preventDefault();}
+  else if(e.key==='n'||e.key==='N') toggleNotes();
+  else if(e.key==='f'||e.key==='F') document.documentElement.requestFullscreen?.();
+  else if(e.key>='1'&&e.key<='9') go(+e.key-1);
+  else if(e.key==='0') go(9);
+});
+
+btnN.addEventListener('click',toggleNotes);
+go(0);
+</script>
+</body>
+</html>
